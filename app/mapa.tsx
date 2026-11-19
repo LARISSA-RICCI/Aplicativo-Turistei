@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -8,13 +8,22 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
-import { MapViewWrapper } from '@/components/MapViewWrapper';
+import {
+  MapViewWrapper,
+  type MapViewWrapperHandle,
+} from '@/components/MapViewWrapper';
 import { PlaceImage } from '@/components/PlaceImage';
-import { PLACES } from '@/data/places';
+import { useUserLocation } from '@/hooks/useUserLocation';
+import { placeImageSource, withDistance } from '@/lib/mappers';
+import { useCatalog } from '@/providers/CatalogProvider';
 import { colors } from '@/constants/theme';
 
 export default function MapaScreen() {
   const router = useRouter();
+  const { places } = useCatalog();
+  const mapRef = useRef<MapViewWrapperHandle>(null);
+  const { coords, hasPermission, loading: locating, error, requestAndLocate } =
+    useUserLocation();
   const [searchQuery, setSearchQuery] = useState('Barretos');
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
 
@@ -26,13 +35,25 @@ export default function MapaScreen() {
     }
   };
 
+  const locatedPlaces = useMemo(
+    () => withDistance(places, coords),
+    [places, coords]
+  );
+
   const placesWithCoords = useMemo(
-    () => PLACES.filter((p) => p.lat != null && p.lng != null),
-    []
+    () => locatedPlaces.filter((p) => p.lat != null && p.lng != null),
+    [locatedPlaces]
   );
   const selectedPlace = selectedPlaceId
-    ? PLACES.find((p) => p.id === selectedPlaceId)
+    ? locatedPlaces.find((p) => p.id === selectedPlaceId)
     : placesWithCoords[0];
+
+  const handleMyLocation = async () => {
+    const next = await requestAndLocate();
+    if (next) {
+      mapRef.current?.animateTo(next.lat, next.lng);
+    }
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
@@ -56,14 +77,18 @@ export default function MapaScreen() {
           />
         </View>
         <TouchableOpacity
-          className="min-w-[44px] min-h-[44px] items-center justify-center opacity-40"
+          className="min-w-[44px] min-h-[44px] items-center justify-center"
+          onPress={handleMyLocation}
+          disabled={locating}
           accessibilityLabel="Minha localização"
-          accessibilityHint="Disponível quando a localização do aparelho for ativada"
+          accessibilityHint="Solicita a permissão e centraliza o mapa na sua posição"
           accessibilityRole="button"
-          accessibilityState={{ disabled: true }}
-          disabled
         >
-          <MaterialIcons name="my-location" size={24} color={colors.primary} />
+          <MaterialIcons
+            name="my-location"
+            size={24}
+            color={locating ? colors.textMuted : colors.primary}
+          />
         </TouchableOpacity>
         <TouchableOpacity
           className="min-w-[44px] min-h-[44px] items-center justify-center"
@@ -75,10 +100,16 @@ export default function MapaScreen() {
         </TouchableOpacity>
       </View>
 
+      {error ? (
+        <Text className="px-5 pb-2 text-xs text-error">{error}</Text>
+      ) : null}
+
       <View className="flex-1 mx-4 rounded-2xl overflow-hidden">
         <MapViewWrapper
-          places={PLACES}
+          ref={mapRef}
+          places={locatedPlaces}
           onMarkerPress={setSelectedPlaceId}
+          showsUserLocation={hasPermission}
         />
       </View>
 
@@ -86,10 +117,14 @@ export default function MapaScreen() {
         <View className="flex-row bg-surface m-4 rounded-2xl overflow-hidden shadow-lg">
           <View
             className="w-[100px] h-[100px] items-center justify-center overflow-hidden"
-            style={{ backgroundColor: selectedPlace.imagem ? '#1A1A1A' : `${colors.primary}33` }}
+            style={{
+              backgroundColor: placeImageSource(selectedPlace)
+                ? '#1A1A1A'
+                : `${colors.primary}33`,
+            }}
           >
             <PlaceImage
-              source={selectedPlace.imagem}
+              source={placeImageSource(selectedPlace)}
               emoji={selectedPlace.emoji}
               accessibilityLabel={`Foto de ${selectedPlace.nome}`}
             />
