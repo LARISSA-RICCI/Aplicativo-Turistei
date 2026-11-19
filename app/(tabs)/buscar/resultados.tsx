@@ -10,19 +10,21 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { CategoryChip, PlaceCardGrid } from '@/components';
-import { CATEGORIES } from '@/data/categories';
-import { PLACES } from '@/data/places';
 import { useFavorites } from '@/hooks/useFavorites';
+import { useCatalog } from '@/providers/CatalogProvider';
+import type { Place } from '@/data/places';
+import type { Category } from '@/data/categories';
 import { colors } from '@/constants/theme';
 
 function filterPlaces(
-  places: typeof PLACES,
+  places: Place[],
   query: string,
-  categoryId: string | null
+  categoryId: string | null,
+  categories: Category[]
 ) {
   let filtered = places;
   if (categoryId) {
-    const catNome = CATEGORIES.find((c) => c.id === categoryId)?.nome;
+    const catNome = categories.find((c) => c.id === categoryId)?.nome;
     filtered = filtered.filter((p) => p.categoria === catNome);
   }
   if (query?.trim()) {
@@ -43,6 +45,7 @@ export default function ResultadosScreen() {
   const [searchQuery, setSearchQuery] = useState(q ?? '');
   const [catSelecionada, setCatSelecionada] = useState<string | null>(null);
   const { toggleFav, isFavorite } = useFavorites();
+  const { places, categories } = useCatalog();
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -53,8 +56,8 @@ export default function ResultadosScreen() {
   };
 
   const lugares = useMemo(
-    () => filterPlaces(PLACES, searchQuery, catSelecionada),
-    [searchQuery, catSelecionada]
+    () => filterPlaces(places, searchQuery, catSelecionada, categories),
+    [places, categories, searchQuery, catSelecionada]
   );
 
   return (
@@ -106,7 +109,7 @@ export default function ResultadosScreen() {
             showsHorizontalScrollIndicator={false}
             className="mb-5"
           >
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <CategoryChip
                 key={cat.id}
                 category={cat}
@@ -121,7 +124,7 @@ export default function ResultadosScreen() {
           <View className="flex-row flex-wrap justify-between">
             {lugares.map((lugar) => {
               const catColor =
-                CATEGORIES.find((c) => c.nome === lugar.categoria)?.cor ??
+                categories.find((c) => c.nome === lugar.categoria)?.cor ??
                 colors.primary;
               return (
                 <PlaceCardGrid

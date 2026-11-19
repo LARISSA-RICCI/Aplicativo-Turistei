@@ -4,6 +4,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '@/constants/theme';
 import { PlaceImage } from './PlaceImage';
 import type { Place } from '@/data/places';
+import { placeImageSource } from '@/lib/mappers';
 
 interface PlaceCardProps {
   place: Place;
@@ -32,10 +33,10 @@ export function PlaceCard({
     >
       <View
         className="h-[140px] items-center justify-center overflow-hidden"
-        style={{ backgroundColor: place.imagem ? '#1A1A1A' : bgColor }}
+        style={{ backgroundColor: placeImageSource(place) ? '#1A1A1A' : bgColor }}
       >
         <PlaceImage
-          source={place.imagem}
+          source={placeImageSource(place)}
           emoji={place.emoji}
           accessibilityLabel={`Foto de ${place.nome}`}
         />

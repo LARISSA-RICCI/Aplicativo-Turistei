@@ -3,16 +3,16 @@ import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { PlaceCard } from '@/components';
-import { CATEGORIES } from '@/data/categories';
-import { PLACES } from '@/data/places';
 import { useFavorites } from '@/hooks/useFavorites';
+import { useCatalog } from '@/providers/CatalogProvider';
 import { colors } from '@/constants/theme';
 
 export default function FavoritosScreen() {
   const router = useRouter();
   const { favoritos, toggleFav, loaded } = useFavorites();
+  const { places, categories } = useCatalog();
 
-  const lugaresFavoritos = PLACES.filter((p) => favoritos.includes(p.id));
+  const lugaresFavoritos = places.filter((p) => favoritos.includes(p.id));
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
@@ -34,7 +34,7 @@ export default function FavoritosScreen() {
         ) : (
           lugaresFavoritos.map((lugar) => {
             const catColor =
-              CATEGORIES.find((c) => c.nome === lugar.categoria)?.cor ??
+              categories.find((c) => c.nome === lugar.categoria)?.cor ??
               colors.primary;
             return (
               <PlaceCard

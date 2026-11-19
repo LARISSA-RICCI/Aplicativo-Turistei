@@ -10,7 +10,8 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import { PlaceImage } from '@/components/PlaceImage';
-import { PLACES } from '@/data/places';
+import { useCatalog } from '@/providers/CatalogProvider';
+import { placeImageSource } from '@/lib/mappers';
 import { useFavorites } from '@/hooks/useFavorites';
 import { colors } from '@/constants/theme';
 
@@ -18,12 +19,13 @@ export default function LugarDetalheScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { toggleFav, isFavorite } = useFavorites();
+  const { places, loading } = useCatalog();
 
-  const place = PLACES.find((p) => p.id === id);
+  const place = places.find((p) => p.id === id);
   if (!place) {
     return (
-      <SafeAreaView className="flex-1 bg-background">
-        <Text>Local não encontrado</Text>
+      <SafeAreaView className="flex-1 bg-background items-center justify-center">
+        <Text>{loading ? 'Carregando...' : 'Local não encontrado'}</Text>
       </SafeAreaView>
     );
   }
@@ -71,7 +73,7 @@ export default function LugarDetalheScreen() {
           style={{ backgroundColor: place.imagem ? '#1A1A1A' : colors.primaryLight }}
         >
           <PlaceImage
-            source={place.imagem}
+            source={placeImageSource(place)}
             emoji={place.emoji}
             accessibilityLabel={`Foto de ${place.nome}`}
           />

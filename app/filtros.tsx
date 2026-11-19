@@ -8,12 +8,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui';
-import { CATEGORIES } from '@/data/categories';
+import { useCatalog } from '@/providers/CatalogProvider';
 
 const PRECO_OPCOES = ['R$', 'R$$', 'R$$$'];
 
 export default function FiltrosScreen() {
   const router = useRouter();
+  const { categories } = useCatalog();
   const [categorias, setCategorias] = useState<Set<string>>(new Set());
   const [preco, setPreco] = useState<string | null>(null);
   const [avaliacaoMin, setAvaliacaoMin] = useState(4);
@@ -72,7 +73,7 @@ export default function FiltrosScreen() {
           Categorias
         </Text>
         <View className="flex-row flex-wrap gap-3 mb-6">
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <TouchableOpacity
               key={cat.id}
               className={`flex-row items-center bg-surface rounded-xl p-3.5 gap-2 border-2 ${
