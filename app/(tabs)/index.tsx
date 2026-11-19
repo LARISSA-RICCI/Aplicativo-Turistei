@@ -7,7 +7,7 @@ import { CATEGORIES } from '@/data/categories';
 import { PLACES } from '@/data/places';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useAuth } from '@/hooks/useAuth';
-import { colors } from '@/constants/theme';
+import { colors, tabBarContentInset } from '@/constants/theme';
 
 function filterPlacesBySearch(places: typeof PLACES, query: string) {
   if (!query.trim()) return places;
@@ -41,12 +41,13 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarContentInset }}>
         <Header
           greeting={greeting}
           searchPlaceholder="Para onde você quer ir?"
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
+          onProfilePress={() => router.push('/(tabs)/perfil')}
         />
         <View className="p-4">
           <Text className="text-[17px] font-bold text-text mb-3 mt-1">

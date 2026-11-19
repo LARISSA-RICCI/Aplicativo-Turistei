@@ -10,7 +10,7 @@ import { colors } from '@/constants/theme';
 
 export default function FavoritosScreen() {
   const router = useRouter();
-  const { favoritos, toggleFav, isFavorite, loaded } = useFavorites();
+  const { favoritos, toggleFav, loaded } = useFavorites();
 
   const lugaresFavoritos = PLACES.filter((p) => favoritos.includes(p.id));
 
@@ -22,7 +22,7 @@ export default function FavoritosScreen() {
           {lugaresFavoritos.length} locais salvos
         </Text>
       </View>
-      <ScrollView showsVerticalScrollIndicator={false} className="flex-1 px-4">
+      <ScrollView showsVerticalScrollIndicator={false} className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 120 }}>
         {!loaded ? (
           <Text className="text-[15px] text-textSecondary text-center mt-12 px-6">
             Carregando...

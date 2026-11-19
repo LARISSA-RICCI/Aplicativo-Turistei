@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { MapViewWrapper } from '@/components/MapViewWrapper';
+import { PlaceImage } from '@/components/PlaceImage';
 import { PLACES } from '@/data/places';
 import { colors } from '@/constants/theme';
 
@@ -37,7 +38,7 @@ export default function MapaScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <View className="flex-row items-center p-4 gap-3">
         <TouchableOpacity
-          className="p-2 -ml-1"
+          className="min-w-[44px] min-h-[44px] items-center justify-center -ml-1"
           onPress={handleBack}
           accessibilityLabel="Voltar"
           accessibilityRole="button"
@@ -55,14 +56,17 @@ export default function MapaScreen() {
           />
         </View>
         <TouchableOpacity
-          className="p-2"
+          className="min-w-[44px] min-h-[44px] items-center justify-center opacity-40"
           accessibilityLabel="Minha localização"
+          accessibilityHint="Disponível quando a localização do aparelho for ativada"
           accessibilityRole="button"
+          accessibilityState={{ disabled: true }}
+          disabled
         >
           <MaterialIcons name="my-location" size={24} color={colors.primary} />
         </TouchableOpacity>
         <TouchableOpacity
-          className="p-2"
+          className="min-w-[44px] min-h-[44px] items-center justify-center"
           onPress={() => router.push('/filtros')}
           accessibilityLabel="Filtros"
           accessibilityRole="button"
@@ -81,10 +85,14 @@ export default function MapaScreen() {
       {selectedPlace && (
         <View className="flex-row bg-surface m-4 rounded-2xl overflow-hidden shadow-lg">
           <View
-            className="w-[100px] h-[100px] items-center justify-center"
-            style={{ backgroundColor: `${colors.primary}33` }}
+            className="w-[100px] h-[100px] items-center justify-center overflow-hidden"
+            style={{ backgroundColor: selectedPlace.imagem ? '#1A1A1A' : `${colors.primary}33` }}
           >
-            <Text className="text-[48px]">{selectedPlace.emoji}</Text>
+            <PlaceImage
+              source={selectedPlace.imagem}
+              emoji={selectedPlace.emoji}
+              accessibilityLabel={`Foto de ${selectedPlace.nome}`}
+            />
           </View>
           <View className="flex-1 p-4 justify-center">
             <Text className="text-lg font-bold text-text">
@@ -95,7 +103,7 @@ export default function MapaScreen() {
               {selectedPlace.distancia ?? selectedPlace.endereco}
             </Text>
             <TouchableOpacity
-              className="mt-3 self-start bg-primary px-4 py-2 rounded-lg"
+              className="mt-3 self-start bg-primary px-4 py-2.5 rounded-lg min-h-[44px] justify-center"
               onPress={() =>
                 router.push({
                   pathname: '/lugar/[id]',

@@ -27,10 +27,9 @@ export function CategoryChip({ category, selected, onPress }: CategoryChipProps)
         <Text className="text-2xl">{category.emoji}</Text>
       </View>
       <Text
-        className={`text-[11px] text-textSecondary text-center ${
-          selected ? 'font-bold' : ''
+        className={`text-[11px] text-center ${
+          selected ? 'font-bold text-text' : 'text-textSecondary'
         }`}
-        style={selected ? { color: category.cor } : undefined}
       >
         {category.nome}
       </Text>

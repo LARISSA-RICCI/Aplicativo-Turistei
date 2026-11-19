@@ -5,6 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
@@ -54,6 +55,10 @@ export default function CadastroScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
@@ -64,7 +69,7 @@ export default function CadastroScreen() {
           <View className="absolute w-[60px] h-[60px] rounded-[30px] bg-white/[0.08] top-10 right-2.5" />
           <Text className="text-[28px] font-bold text-white">Turistei</Text>
           <Text className="text-sm text-white/90 mt-2">
-            vamos criar sua conta!
+            Vamos criar sua conta!
           </Text>
         </View>
 
@@ -155,6 +160,7 @@ export default function CadastroScreen() {
           </View>
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

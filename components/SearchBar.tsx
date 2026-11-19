@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '@/constants/theme';
 
 interface SearchBarProps {
@@ -19,7 +20,7 @@ export function SearchBar({
 
   const content = (
     <>
-      <Text className="text-base">🔍</Text>
+      <MaterialIcons name="search" size={20} color={colors.textMuted} />
       {isControlled ? (
         <TextInput
           className="flex-1 text-sm text-text py-0"
@@ -39,7 +40,7 @@ export function SearchBar({
   if (isControlled) {
     return (
       <View
-        className="flex-row items-center gap-2.5 bg-surface rounded-full px-4 h-[46px]"
+        className="flex-row items-center gap-2.5 bg-surface rounded-full px-4 h-[48px]"
         accessibilityRole="search"
       >
         {content}
@@ -49,7 +50,7 @@ export function SearchBar({
 
   return (
     <TouchableOpacity
-      className="flex-row items-center gap-2.5 bg-surface rounded-full px-4 h-[46px]"
+      className="flex-row items-center gap-2.5 bg-surface rounded-full px-4 h-[48px]"
       onPress={onPress}
       activeOpacity={0.7}
       accessibilityLabel="Campo de busca"

@@ -4,6 +4,8 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link, router } from 'expo-router';
@@ -34,15 +36,20 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <View className="bg-primary p-6 pt-12 items-center min-h-[200px] overflow-hidden">
           <View className="absolute w-[120px] h-[120px] rounded-[60px] bg-white/10 top-5 -left-5" />
           <View className="absolute w-20 h-20 rounded-[40px] bg-white/[0.08] top-[60px] right-5" />
           <View className="mb-3">
-            <MaterialIcons name="place" size={32} color="#E53935" />
+            <MaterialIcons name="place" size={40} color="#FFFFFF" />
           </View>
           <Text className="text-[28px] font-bold text-white">Turistei</Text>
           <Text className="text-sm text-white/90 mt-2">
@@ -52,7 +59,7 @@ export default function LoginScreen() {
 
         <View className="flex-1 p-6 pt-8">
           <Text className="text-[22px] font-bold text-text mb-6">
-            Bem-vindo (a) 👋
+            Bem-vindo(a)
           </Text>
 
           <Button
@@ -74,13 +81,14 @@ export default function LoginScreen() {
             <Link href="/(auth)/cadastro" asChild>
               <TouchableOpacity>
                 <Text className="text-sm text-primary font-bold">
-                  Criar conta Grátis
+                  Criar conta grátis
                 </Text>
               </TouchableOpacity>
             </Link>
           </View>
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

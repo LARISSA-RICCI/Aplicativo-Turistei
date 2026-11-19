@@ -9,7 +9,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui';
 import { CATEGORIES } from '@/data/categories';
-import { colors } from '@/constants/theme';
 
 const PRECO_OPCOES = ['R$', 'R$$', 'R$$$'];
 
@@ -51,7 +50,7 @@ export default function FiltrosScreen() {
       <View className="flex-row items-center justify-between p-4 border-b border-border">
         <TouchableOpacity
           onPress={handleBack}
-          className="p-2"
+          className="min-w-[44px] min-h-[44px] items-center justify-center"
           accessibilityLabel="Voltar"
           accessibilityRole="button"
         >
@@ -60,7 +59,7 @@ export default function FiltrosScreen() {
         <Text className="text-lg font-bold text-text">Filtros</Text>
         <TouchableOpacity
           onPress={limpar}
-          className="p-2"
+          className="min-w-[44px] min-h-[44px] items-center justify-center"
           accessibilityLabel="Limpar filtros"
           accessibilityRole="button"
         >

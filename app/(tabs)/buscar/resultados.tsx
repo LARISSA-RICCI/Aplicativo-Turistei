@@ -4,6 +4,7 @@ import {
   Text,
   View,
   TouchableOpacity,
+  TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -60,7 +61,7 @@ export default function ResultadosScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <View className="flex-row items-center p-4 gap-3">
         <TouchableOpacity
-          className="p-2 -ml-1"
+          className="min-w-[44px] min-h-[44px] items-center justify-center -ml-1"
           onPress={handleBack}
           accessibilityLabel="Voltar"
           accessibilityRole="button"
@@ -69,12 +70,18 @@ export default function ResultadosScreen() {
         </TouchableOpacity>
         <View className="flex-1 flex-row items-center bg-primaryLight rounded-xl px-4 h-[46px] gap-2.5">
           <MaterialIcons name="search" size={20} color={colors.textMuted} />
-          <Text className="flex-1 text-base text-text">
-            {searchQuery || 'Barretos'}
-          </Text>
+          <TextInput
+            className="flex-1 text-base text-text py-0"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Barretos"
+            placeholderTextColor={colors.textMuted}
+            returnKeyType="search"
+            accessibilityLabel="Buscar lugares"
+          />
         </View>
         <TouchableOpacity
-          className="p-2"
+          className="min-w-[44px] min-h-[44px] items-center justify-center"
           onPress={() => router.push('/filtros')}
           accessibilityLabel="Abrir filtros"
           accessibilityRole="button"
@@ -83,7 +90,7 @@ export default function ResultadosScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         <View className="p-4 pt-0">
           <View className="mb-4">
             <Text className="text-base font-bold text-text">
