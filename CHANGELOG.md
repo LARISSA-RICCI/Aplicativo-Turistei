@@ -7,10 +7,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não publicado] — 2026-11-19
 
-Trabalho da branch `haru/ajustes-play`: estabilizar o app, deixar a configuração Android pronta para a Play Store e trocar os desenhos/emojis por fotos realistas, com ajustes de identidade visual e acessibilidade. Nada disso foi publicado ainda no GitHub nem na loja.
+Trabalho da branch `haru/ajustes-play`: estabilizar o app, deixar a configuração Android pronta para a Play Store, trocar os desenhos/emojis por fotos realistas e preparar o backend (Supabase), o login real, a localização e os documentos de publicação. Nada disso foi publicado ainda no GitHub nem na loja.
 
 ### Adicionado
 
+- Migration SQL em `supabase/migrations/20260319120000_init_turistei.sql` com tabelas `categories`, `places` e `favorites`, políticas RLS e seed dos 12 lugares de demonstração.
+- Camada de dados (`lib/catalog.ts`, `CatalogProvider`): busca no Supabase quando há chaves e cai no mock se não houver ou se a rede falhar.
+- Sincronização de favoritos com o Supabase quando a pessoa está logada (no aparelho, via AsyncStorage, quando não está).
+- Login e cadastro reais por e-mail e senha, além do Google OAuth com redirecionamento `turistei://auth/callback`.
+- Pedido de localização com `expo-location` e o botão “Minha localização” no mapa (com cálculo de distância).
+- `app.config.js` lê a chave do Google Maps de `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` e não grava a chave no repositório.
+- Rascunho da política de privacidade (`docs/politica-de-privacidade.md`) e guia passo a passo (`docs/SETUP.md`).
+- Tela in-app `/privacidade` e testes da conversão dos dados, das distâncias e das mensagens de erro do login.
 - Configuração de build EAS em `eas.json`, com perfil de produção gerando AAB (`app-bundle`) e perfil de prévia gerando APK.
 - Pacote Android `com.larissaricci.turistei`, `versionCode` `1`, `bundleIdentifier` iOS correspondente e nome de exibição **Turistei**.
 - Ícone, ícone adaptativo, splash, favicon e feature graphic da Play Store (`assets/store/feature-graphic.png`, 1024×500) com a marca verde e o pin de localização.
@@ -26,6 +34,9 @@ Trabalho da branch `haru/ajustes-play`: estabilizar o app, deixar a configuraç�
 
 ### Alterado
 
+- Telas de Início, Busca, Favoritos, Filtros, Mapa e ficha do lugar passam a ler o catálogo pelo `useCatalog`, não mais só o arquivo mock.
+- Tela de login ganhou e-mail e senha (além do Google). O cadastro grava a conta no Supabase e avisa se for preciso confirmar o e-mail.
+- `.env.example` e `.gitignore` reforçados para não versionar `.env` nem chaves.
 - Pacotes nativos alinhados às versões esperadas pelo Expo SDK 54 (incluindo `expo`, `expo-router`, `datetimepicker` e correlatos). `jest` e `jest-expo` ficaram em `devDependencies`.
 - Fundo do splash unificado com a StatusBar (`#F5F5F5`); no tema escuro o splash usa `#1B5E20`. Ícone adaptativo passou a usar o verde da marca (`#2E7D32`) no lugar do azul padrão do Expo.
 - Contraste de texto ajustado para WCAG AA no fundo `#F5F5F5`: `textSecondary` `#5F6368`, `textMuted` `#616161`, `error` `#C62828`. As mesmas cores foram sincronizadas no Tailwind.

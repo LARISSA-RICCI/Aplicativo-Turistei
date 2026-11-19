@@ -145,6 +145,13 @@ npx expo start --clear
 
 ---
 
+
+## Configuração e publicação
+
+O passo a passo para criar o projeto no Supabase, rodar a migration, preencher o `.env.local`, configurar o login com Google (`turistei://auth/callback`), a chave do Maps e o build na Play Store está em [docs/SETUP.md](./docs/SETUP.md).
+
+O rascunho da política de privacidade (LGPD) está em [docs/politica-de-privacidade.md](./docs/politica-de-privacidade.md). Antes de publicar, coloque esse texto em uma página pública e preencha o e-mail de contato.
+
 ## Fluxo de navegação
 
 ```

@@ -9,13 +9,16 @@
 
 Esta PR deixa o Turistei mais perto de um app publicável na Google Play e com cara de produto, não de protótipo desenhado.
 
-O trabalho cobre três frentes:
+O trabalho cobre estas frentes:
 
 1. **Estabilizar o projeto** — TypeScript, lint, testes e `expo-doctor` passando; dependências alinhadas ao Expo SDK 54; plugin Babel depreciado removido.
 2. **Preparar o Android para a loja** — nome, pacote, versionCode, `eas.json` para gerar AAB, ícone/splash/feature graphic da marca.
-3. **Visual e experiência** — fotos realistas no lugar dos emojis/desenhos (praia, cachoeira e cards dos lugares), contraste e área de toque melhores, barra de abas com rótulos, e a tela de Perfil finalmente ligada à autenticação que o app já tinha.
+3. **Visual e experiência** — fotos realistas no lugar dos emojis/desenhos, contraste e área de toque melhores, barra de abas com rótulos, e a tela de Perfil ligada à autenticação.
+4. **Backend e login (fase 2, prontos no código)** — migration do Supabase com RLS, camada de dados com fallback para o mock, favoritos sincronizados quando há login, cadastro/login por e-mail e Google com redirect `turistei://auth/callback`.
+5. **Mapa e localização (fase 3, prontos no código)** — `expo-location`, botão “Minha localização” e chave do Maps lida do ambiente, sem commitar segredo.
+6. **Documentos** — rascunho da política de privacidade, guia `docs/SETUP.md` e esta descrição de PR.
 
-Nenhuma chave secreta foi adicionada. O login real, o backend e a publicação na loja ainda dependem de contas e configurações da Larissa.
+Nenhuma chave secreta foi adicionada. Ligar o backend e publicar na loja ainda dependem das contas e configurações da Larissa (passo a passo em `docs/SETUP.md`).
 
 ## O que mudou
 
@@ -65,13 +68,26 @@ No Expo Go ou emulador, conferir especialmente:
 - [ ] “Como chegar” abre o Maps.
 - [ ] Perfil: em modo demonstração aparece o aviso; com Supabase configurado, dá para entrar e sair.
 - [ ] Contraste do texto secundário está legível em fundo cinza claro.
+- [ ] Com `.env.local` preenchido e a migration rodada: cadastro por e-mail, login, Google e favoritos que voltam depois de sair e entrar.
+- [ ] No mapa, “Minha localização” pede permissão e centraliza o mapa.
+- [ ] A tela `/privacidade` abre a partir do cadastro.
 
-## O que ainda não entra nesta PR
+### Backend, login e mapa
 
-- Autenticação real no Supabase (Google OAuth) e chaves no `.env.local`.
-- Backend de lugares e favoritos (hoje os dados continuam mockados, só que com foto).
-- Localização do aparelho e chave do Google Maps no build nativo (o botão “minha localização” no mapa fica desativado de propósito).
-- Política de privacidade, conta da Play Console, testers do teste fechado e o `eas login` / `eas init`.
+- Migration em `supabase/migrations/` (categorias, lugares, favoritos + RLS + seed).
+- O app usa o Supabase quando `.env.local` está preenchido; se não estiver, cai no mock automaticamente.
+- Favoritos sobem para a conta logada e permanecem no aparelho no modo demonstração.
+- Login e cadastro por e-mail; Google OAuth com `turistei://auth/callback` (documentado no guia).
+- Botão “Minha localização” pede permissão, centraliza o mapa e atualiza as distâncias.
+- Política de privacidade (rascunho) e tela `/privacidade`. Guia completo em `docs/SETUP.md`.
+
+## O que ainda depende da Larissa (não entra como código neste momento)
+
+- Criar o projeto no Supabase, rodar a migration e preencher o `.env.local`.
+- Configurar o Google OAuth (Client ID/secret) e as Redirect URLs (`turistei://auth/callback`).
+- Criar a chave do Google Maps e colocá-la só no ambiente de build.
+- Publicar a política de privacidade em um link público e preencher o e-mail de contato.
+- Conta Expo (`eas login`, `eas init`), conta da Play Console (US$ 25) e os 12 testers do teste fechado, se a conta for pessoal e recente.
 
 ## Checklist
 
