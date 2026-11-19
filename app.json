@@ -1,23 +1,27 @@
 {
   "expo": {
-    "name": "turistei",
+    "name": "Turistei",
     "slug": "turistei",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "turistei",
     "userInterfaceStyle": "automatic",
+    "primaryColor": "#2E7D32",
     "newArchEnabled": true,
     "androidStatusBar": {
       "backgroundColor": "#F5F5F5",
       "barStyle": "dark-content"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.larissaricci.turistei"
     },
     "android": {
+      "package": "com.larissaricci.turistei",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2E7D32",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -37,12 +41,15 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#F5F5F5",
           "dark": {
-            "backgroundColor": "#000000"
+            "backgroundColor": "#1B5E20",
+            "image": "./assets/images/splash-icon.png"
           }
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
