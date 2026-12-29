@@ -1,9 +1,10 @@
 import React from 'react';
-import { Text, View, ScrollView } from 'react-native';
+import { Text, View, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Button } from '@/components/ui';
+import { DeleteAccountButton } from '@/components/DeleteAccountButton';
 import { useAuth } from '@/hooks/useAuth';
 import { tabBarContentInset } from '@/constants/theme';
 
@@ -40,23 +41,41 @@ export default function PerfilScreen() {
 
         <View className="p-4 gap-4">
           {isAuthenticated ? (
-            <Button
-              title="Sair da conta"
-              variant="outline"
-              loading={loading}
-              onPress={async () => {
-                await signOut();
-                if (isConfigured) {
-                  router.replace('/(auth)/login');
-                }
-              }}
-            />
+            <>
+              <Button
+                title="Sair da conta"
+                variant="outline"
+                loading={loading}
+                onPress={async () => {
+                  await signOut();
+                  if (isConfigured) {
+                    router.replace('/(auth)/login');
+                  }
+                }}
+              />
+              {user ? (
+                <DeleteAccountButton
+                  userId={user.id}
+                  onDeleted={() => router.replace('/(auth)/login')}
+                />
+              ) : null}
+            </>
           ) : isConfigured ? (
             <Button
               title="Entrar"
               onPress={() => router.push('/(auth)/login')}
             />
           ) : null}
+
+          <TouchableOpacity
+            className="min-h-[44px] justify-center"
+            accessibilityRole="button"
+            onPress={() => router.push('/privacidade')}
+          >
+            <Text className="text-sm text-primary font-semibold text-center">
+              Política de privacidade
+            </Text>
+          </TouchableOpacity>
 
           <View className="bg-surface rounded-2xl p-4">
             <Text className="text-[17px] font-bold text-text mb-2">

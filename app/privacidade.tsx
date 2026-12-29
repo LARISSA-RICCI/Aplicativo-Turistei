@@ -2,8 +2,11 @@ import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '@/constants/theme';
+
+const deletionUrl = process.env.EXPO_PUBLIC_ACCOUNT_DELETION_URL ?? '';
 
 export default function PrivacidadeScreen() {
   const router = useRouter();
@@ -29,7 +32,7 @@ export default function PrivacidadeScreen() {
       </View>
       <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 40 }}>
         <Text className="text-sm text-textSecondary mb-4">
-          Rascunho para o Turistei (versão de 19 de novembro de 2026). O texto
+          Rascunho para o Turistei (versão de 29 de dezembro de 2026). O texto
           completo para publicar na web está em docs/politica-de-privacidade.md.
         </Text>
         <Text className="text-[17px] font-bold text-text mb-2">Quem somos</Text>
@@ -55,6 +58,33 @@ export default function PrivacidadeScreen() {
           Supabase e, no mapa, podemos usar o Google Maps. A localização não é
           usada em segundo plano.
         </Text>
+        <Text className="text-[17px] font-bold text-text mb-2">
+          Exclusão da conta e dos dados
+        </Text>
+        <Text className="text-[15px] text-textSecondary leading-[22px] mb-4">
+          Para excluir sua conta permanentemente, entre nela, abra Perfil, toque
+          em “Excluir conta” e confirme. Serão apagados sua conta, seus dados de
+          cadastro e seus favoritos. Também encerramos a sessão e apagamos os
+          favoritos salvos neste aparelho. Se você já desinstalou o app, pode
+          solicitar a exclusão à responsável pelo Turistei, usando o e-mail
+          cadastrado na sua conta. Excluir a conta do Turistei não exclui sua
+          conta Google. Só podemos conservar dados quando a lei exigir ou por
+          segurança; cópias de segurança do provedor podem permanecer pelo
+          período de retenção dele.
+        </Text>
+        {deletionUrl.startsWith('https://') ? (
+          <TouchableOpacity
+            className="min-h-[44px] justify-center mb-4"
+            accessibilityRole="link"
+            onPress={() => {
+              void Linking.openURL(deletionUrl).catch(() => {});
+            }}
+          >
+            <Text className="text-[15px] text-primary font-semibold">
+              Solicitar exclusão da conta pela internet
+            </Text>
+          </TouchableOpacity>
+        ) : null}
         <Text className="text-[17px] font-bold text-text mb-2">Seus direitos</Text>
         <Text className="text-[15px] text-textSecondary leading-[22px] mb-4">
           Você pode pedir acesso, correção ou exclusão dos seus dados, e

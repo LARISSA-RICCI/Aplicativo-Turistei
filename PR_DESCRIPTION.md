@@ -97,3 +97,20 @@ No Expo Go ou emulador, conferir especialmente:
 - [x] Créditos das imagens (`CREDITS.md`)
 - [ ] Revisado no emulador ou no aparelho (pendente da Larissa)
 - [ ] Push da branch e abertura deste PR no GitHub (ainda não feito)
+
+### Localizações reais e exclusão de conta
+
+- 11 lugares agora têm endereço e coordenadas reais em Barretos, SP, nos dados do app e no seed do Supabase. As fontes estão em `docs/localizacoes.md`.
+- “La Maison Café” foi mantido, mas sem coordenadas, porque não foi possível confirmar qual unidade ele representa. Ele não aparece no mapa e fica sem rota até ser verificado.
+- O mapa abre centralizado em Barretos, e as distâncias fixas foram removidas: a distância é calculada somente com a localização da pessoa.
+- O seed inicial foi corrigido na própria migration, já que a documentação e o repositório indicam que o Supabase ainda não foi criado. Se ela já tiver sido executada, pode ser executada novamente.
+- **Perfil > Excluir conta** aparece somente para quem está logado. Após a confirmação, a Edge Function `delete-account` exclui apenas a conta autenticada e seus favoritos; o app limpa os favoritos locais e encerra a sessão.
+- Política de privacidade atualizada no documento e no app. O conteúdo da página pública de exclusão está em `docs/exclusao-de-conta.md`.
+
+Pendências desta mudança:
+
+- Publicar a Edge Function `delete-account` conforme a seção 2.1 de `docs/SETUP.md`.
+- Preencher o e-mail de contato, publicar a página de exclusão e informar o link na Play Console.
+- Confirmar a unidade de “La Maison Café” e conferir o ponto da “Panificadora União”, cujas fontes divergem.
+
+Validação desta mudança: typecheck, lint, 37 testes e `expo-doctor` (18/18). Não foi possível testar em um projeto Supabase real nem em um aparelho.

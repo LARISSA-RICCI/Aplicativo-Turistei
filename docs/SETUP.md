@@ -29,6 +29,27 @@ As chaves (Supabase, Google, Maps) entram só no arquivo `.env.local` na raiz do
 
 Essa migration também liga a **segurança por linha (RLS)**: qualquer pessoa pode *ler* lugares e categorias; só a dona da conta vê e altera os *próprios* favoritos.
 
+Os 11 lugares com endereço confirmado já estão com as coordenadas reais de Barretos, SP. As fontes estão em [localizacoes.md](./localizacoes.md). Se você já tinha executado uma versão antiga desta migration, execute esta versão novamente: ela atualiza os endereços e as coordenadas e não apaga os favoritos.
+
+## 2.1 Publicar a função de exclusão de conta
+
+O botão **Perfil > Excluir conta** chama a Edge Function `delete-account`, que fica em `supabase/functions/delete-account/`. Ela roda somente no servidor do Supabase, identifica a pessoa pelo token de login e apaga apenas a própria conta. Os favoritos são apagados junto, em cascata. O aplicativo não recebe nenhuma chave secreta.
+
+Na pasta raiz do projeto, execute:
+
+```bash
+npx supabase login
+npx supabase functions deploy delete-account --project-ref SEU-PROJETO
+```
+
+Troque `SEU-PROJETO` pelo prefixo da Project URL. Se for criar o deploy pelo painel do Supabase, o arquivo principal importa `handler.ts`; prefira a CLI, que envia os dois arquivos.
+
+O Supabase fornece automaticamente as variáveis `SUPABASE_URL`, `SUPABASE_SECRET_KEYS` e, nos projetos que ainda usam as chaves antigas, `SUPABASE_SERVICE_ROLE_KEY`. Não é preciso cadastrar nenhum segredo. **Nunca** coloque a chave `service_role` ou `secret` no `.env.local`, no EAS ou em uma variável `EXPO_PUBLIC_...`.
+
+A opção `verify_jwt = true` está em `supabase/config.toml`. Mesmo assim, a função confere o usuário diretamente no Supabase Auth.
+
+Para testar, crie duas contas de teste, salve favoritos nas duas e exclua uma delas pelo app. A primeira conta e seus favoritos devem desaparecer em **Authentication > Users** e na tabela `favorites`; a segunda deve continuar intacta.
+
 ---
 
 ## 3. Criar o arquivo `.env.local`
@@ -143,6 +164,7 @@ O perfil de produção já está no `eas.json`.
 1. Crie a conta de desenvolvedor em [https://play.google.com/console](https://play.google.com/console). Há uma taxa única de US$ 25 e verificação de identidade.
 2. Crie o app Turistei, envie o AAB e preencha a ficha: nome, descrição, ícone, o feature graphic em `assets/store/feature-graphic.png`, capturas de tela, classificação de conteúdo e o formulário de segurança de dados.
 3. Publique a política de privacidade (`docs/politica-de-privacidade.md`) em um link público e cole essa URL na ficha e no app.
+   - Publique também uma página pública, acessível sem login, com o conteúdo de [exclusao-de-conta.md](./exclusao-de-conta.md), depois de preencher o e-mail de contato. Coloque a URL dessa página no campo de exclusão de conta do formulário **Segurança dos dados** da Play Console. Para mostrar esse link também na política de privacidade dentro do app, adicione `EXPO_PUBLIC_ACCOUNT_DELETION_URL` ao ambiente e gere um novo build.
 4. Se a sua conta pessoal foi criada depois de 13/11/2023, a Play pede um **teste fechado com pelo menos 12 pessoas inscritas por 14 dias seguidos** antes da produção. Se alguém sair e voltar, a contagem dessa pessoa recomeça.
 
 Há um resumo também no `README.md`.
@@ -155,3 +177,4 @@ Há um resumo também no `README.md`.
 - **Erro ao rodar o SQL:** a migration já foi executada. Ela usa `on conflict` e pode rodar de novo; se a mensagem for outra, copie o erro e me encaminhe.
 - **Login Google não volta para o app:** Redirect URLs no Supabase e a URI `https://SEU-PROJETO.supabase.co/auth/v1/callback` no Google Cloud.
 - **Mapa em branco no APK:** falta a chave `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` no ambiente do build (EAS também precisa dessa variável no segredo do projeto, ou no `.env.local` usado no build).
+- **Erro ao excluir a conta:** confira se a Edge Function `delete-account` foi publicada (seção 2.1) e veja os registros dela em **Edge Functions** no Supabase.

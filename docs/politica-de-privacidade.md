@@ -1,6 +1,6 @@
 # Política de Privacidade — Turistei
 
-**Versão rascunho:** 19 de novembro de 2026  
+**Versão rascunho:** 29 de dezembro de 2026  
 **Responsável:** Larissa S. Ricci (desenvolvedora do aplicativo Turistei)  
 **Contato:** [preencher e-mail de contato antes de publicar]
 
@@ -52,6 +52,17 @@ Tratamos dados com base em:
 ## 6. Por quanto tempo guardamos
 
 Os dados da conta e dos favoritos ficam armazenados enquanto a conta existir. Se a conta for excluída, os dados associados devem ser apagados ou anonimizados, salvo se a lei exigir prazo maior. A localização é usada no momento da solicitação para exibir o mapa e as distâncias; não é o objetivo deste app montar um histórico de deslocamento.
+
+## Exclusão da conta e dos dados
+
+Você pode excluir sua conta do Turistei a qualquer momento:
+
+- **Pelo aplicativo:** entre na conta, abra **Perfil**, toque em **Excluir conta** e confirme em **Excluir definitivamente**.
+- **Pela internet**, inclusive se você já desinstalou o aplicativo: envie um pedido para o e-mail de contato indicado no topo deste documento, a partir do e-mail cadastrado na conta do Turistei. Se você usou o login com Google, use o e-mail dessa conta Google. Também é possível seguir as instruções da página pública de exclusão de conta: [PREENCHER URL PÚBLICA DA PÁGINA DE EXCLUSÃO DE CONTA].
+
+Pelo aplicativo, a exclusão é imediata e permanente. São apagados: a conta e seus dados de autenticação e cadastro (incluindo nome, e-mail e data de nascimento), os favoritos associados à conta e os favoritos e a sessão salvos no aparelho em que a exclusão foi feita. Se você usou o Turistei em outro aparelho, limpe os dados do aplicativo ou desinstale-o nesse aparelho para remover a cópia local.
+
+Excluir a conta do Turistei não exclui sua conta Google. Podemos conservar apenas os dados que a lei exigir ou que forem necessários por razões legítimas, como segurança e prevenção de fraudes. Cópias de segurança e registros técnicos do provedor de infraestrutura podem permanecer pelo período de retenção desse provedor. Sem login, os favoritos ficam somente no aparelho e podem ser removidos ao limpar os dados do aplicativo ou desinstalá-lo.
 
 ## 7. Segurança
 

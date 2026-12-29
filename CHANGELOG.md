@@ -5,6 +5,15 @@ Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não publicado] — 2026-12-29 — localizações e exclusão de conta
+
+- Endereços e coordenadas reais de 11 lugares de Barretos, SP, nos dados do app e no seed do Supabase, com fontes em `docs/localizacoes.md`.
+- Remoção das coordenadas fictícias de “La Maison Café”, cuja unidade não foi confirmada; o lugar continua na lista, sem marcador e sem rota.
+- Remoção das distâncias fixas: agora a distância só aparece quando é calculada a partir da localização da pessoa.
+- Mapa centralizado em Barretos, SP, e endereço exibido na tela do lugar.
+- Opção “Excluir conta” no Perfil, com confirmação, tratamento de erros, encerramento da sessão e limpeza dos favoritos locais. A exclusão é feita pela Edge Function `delete-account`, sem chave secreta no app.
+- Guia de configuração e política de privacidade atualizados, e rascunho da página pública de exclusão de conta em `docs/exclusao-de-conta.md`.
+
 ## [Não publicado] - 2026-12-29
 
 Integração da branch `feature/turistei-mvp-funcional` com `haru/ajustes-play`.
