@@ -16,11 +16,14 @@ import { PlaceImage } from '@/components/PlaceImage';
 import { useUserLocation } from '@/hooks/useUserLocation';
 import { placeImageSource, withDistance } from '@/lib/mappers';
 import { useCatalog } from '@/providers/CatalogProvider';
+import { useFilters } from '@/hooks/useFilters';
+import { filterPlaces } from '@/lib/placeFilters';
 import { colors } from '@/constants/theme';
 
 export default function MapaScreen() {
   const router = useRouter();
   const { places } = useCatalog();
+  const { filters } = useFilters();
   const mapRef = useRef<MapViewWrapperHandle>(null);
   const { coords, hasPermission, loading: locating, error, requestAndLocate } =
     useUserLocation();
@@ -36,17 +39,16 @@ export default function MapaScreen() {
   };
 
   const locatedPlaces = useMemo(
-    () => withDistance(places, coords),
-    [places, coords]
+    () => filterPlaces(withDistance(places, coords), '', filters),
+    [places, coords, filters]
   );
 
   const placesWithCoords = useMemo(
     () => locatedPlaces.filter((p) => p.lat != null && p.lng != null),
     [locatedPlaces]
   );
-  const selectedPlace = selectedPlaceId
-    ? locatedPlaces.find((p) => p.id === selectedPlaceId)
-    : placesWithCoords[0];
+  const selectedPlace =
+    placesWithCoords.find((p) => p.id === selectedPlaceId) ?? placesWithCoords[0];
 
   const handleMyLocation = async () => {
     const next = await requestAndLocate();

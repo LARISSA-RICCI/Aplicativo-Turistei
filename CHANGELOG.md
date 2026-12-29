@@ -5,6 +5,14 @@ Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não publicado] - 2026-12-29
+
+Integração da branch `feature/turistei-mvp-funcional` com `haru/ajustes-play`.
+
+- Favoritos compartilhados entre as telas, com gravação local em sequência e manutenção da sincronização com o Supabase.
+- Filtros por categoria, preço e avaliação aplicados aos resultados da busca e ao mapa.
+- Busca sem diferenciar acentos e letras maiúsculas, incluindo a descrição dos lugares.
+
 ## [Não publicado] — 2026-11-19
 
 Trabalho da branch `haru/ajustes-play`: estabilizar o app, deixar a configuração Android pronta para a Play Store, trocar os desenhos/emojis por fotos realistas e preparar o backend (Supabase), o login real, a localização e os documentos de publicação. Nada disso foi publicado ainda no GitHub nem na loja.

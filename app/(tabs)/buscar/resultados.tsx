@@ -12,32 +12,9 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { CategoryChip, PlaceCardGrid } from '@/components';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useCatalog } from '@/providers/CatalogProvider';
-import type { Place } from '@/data/places';
-import type { Category } from '@/data/categories';
+import { useFilters } from '@/hooks/useFilters';
+import { filterPlaces } from '@/lib/placeFilters';
 import { colors } from '@/constants/theme';
-
-function filterPlaces(
-  places: Place[],
-  query: string,
-  categoryId: string | null,
-  categories: Category[]
-) {
-  let filtered = places;
-  if (categoryId) {
-    const catNome = categories.find((c) => c.id === categoryId)?.nome;
-    filtered = filtered.filter((p) => p.categoria === catNome);
-  }
-  if (query?.trim()) {
-    const q = query.toLowerCase().trim();
-    filtered = filtered.filter(
-      (p) =>
-        p.nome.toLowerCase().includes(q) ||
-        p.categoria.toLowerCase().includes(q) ||
-        p.endereco.toLowerCase().includes(q)
-    );
-  }
-  return filtered;
-}
 
 export default function ResultadosScreen() {
   const router = useRouter();
@@ -46,6 +23,7 @@ export default function ResultadosScreen() {
   const [catSelecionada, setCatSelecionada] = useState<string | null>(null);
   const { toggleFav, isFavorite } = useFavorites();
   const { places, categories } = useCatalog();
+  const { filters, clearFilters } = useFilters();
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -55,10 +33,15 @@ export default function ResultadosScreen() {
     }
   };
 
-  const lugares = useMemo(
-    () => filterPlaces(places, searchQuery, catSelecionada, categories),
-    [places, categories, searchQuery, catSelecionada]
-  );
+  const lugares = useMemo(() => {
+    const filtrados = filterPlaces(places, searchQuery, filters);
+    if (!catSelecionada) return filtrados;
+    const categoria = categories.find((c) => c.id === catSelecionada)?.nome;
+    return filtrados.filter((p) => p.categoria === categoria);
+  }, [places, categories, searchQuery, catSelecionada, filters]);
+
+  const filtrosAtivos =
+    filters.categorias.length > 0 || filters.preco != null || filters.avaliacaoMin != null;
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
@@ -102,6 +85,15 @@ export default function ResultadosScreen() {
             <Text className="text-sm text-textSecondary mt-1">
               Perto de você.
             </Text>
+            {filtrosAtivos ? (
+              <TouchableOpacity
+                className="min-h-[44px] justify-center self-start"
+                onPress={clearFilters}
+                accessibilityRole="button"
+              >
+                <Text className="text-sm text-primary">Limpar filtros aplicados</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
 
           <ScrollView

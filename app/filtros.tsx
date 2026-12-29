@@ -9,15 +9,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui';
 import { useCatalog } from '@/providers/CatalogProvider';
+import { useFilters } from '@/hooks/useFilters';
 
 const PRECO_OPCOES = ['R$', 'R$$', 'R$$$'];
 
 export default function FiltrosScreen() {
   const router = useRouter();
   const { categories } = useCatalog();
-  const [categorias, setCategorias] = useState<Set<string>>(new Set());
-  const [preco, setPreco] = useState<string | null>(null);
-  const [avaliacaoMin, setAvaliacaoMin] = useState(4);
+  const { filters, setFilters } = useFilters();
+  const [categorias, setCategorias] = useState<Set<string>>(() => new Set(filters.categorias));
+  const [preco, setPreco] = useState<string | null>(filters.preco);
+  const [avaliacaoMin, setAvaliacaoMin] = useState<number | null>(filters.avaliacaoMin);
 
   const toggleCategoria = (nome: string) => {
     setCategorias((prev) => {
@@ -31,7 +33,7 @@ export default function FiltrosScreen() {
   const limpar = () => {
     setCategorias(new Set());
     setPreco(null);
-    setAvaliacaoMin(4);
+    setAvaliacaoMin(null);
   };
 
   const handleBack = () => {
@@ -43,6 +45,7 @@ export default function FiltrosScreen() {
   };
 
   const aplicar = () => {
+    setFilters({ categorias: [...categorias], preco, avaliacaoMin });
     handleBack();
   };
 
@@ -126,15 +129,15 @@ export default function FiltrosScreen() {
         <View className="flex-row gap-3">
           <TouchableOpacity
             className={`px-5 py-3 rounded-xl border-2 ${
-              avaliacaoMin >= 4
+              avaliacaoMin != null && avaliacaoMin >= 4
                 ? 'border-primary bg-primaryLight'
                 : 'bg-surface border-transparent'
             }`}
-            onPress={() => setAvaliacaoMin(4)}
+            onPress={() => setAvaliacaoMin(avaliacaoMin == null ? 4 : null)}
           >
             <Text
               className={`text-sm font-semibold ${
-                avaliacaoMin >= 4 ? 'text-primary' : 'text-text'
+                avaliacaoMin != null && avaliacaoMin >= 4 ? 'text-primary' : 'text-text'
               }`}
             >
               4.0+
