@@ -1,10 +1,11 @@
+import { PLACES } from '@/data/places';
 import { formatDistanceKm, haversineKm } from '@/lib/geo';
 import { idsToAddRemotely, mergeFavoriteIds } from '@/lib/favorites';
 import { mapCategoryRow, mapPlaceRow, withDistance } from '@/lib/mappers';
 
 describe('haversineKm e formatDistanceKm', () => {
   it('calcula cerca de zero para o mesmo ponto', () => {
-    expect(haversineKm(-21.1, -48.5, -21.1, -48.5)).toBeCloseTo(0, 5);
+    expect(haversineKm(-20.557, -48.567, -20.557, -48.567)).toBeCloseTo(0, 5);
   });
 
   it('formata metros e quilômetros em pt-BR', () => {
@@ -41,8 +42,8 @@ describe('mapPlaceRow e mapCategoryRow', () => {
       comodidades: ['Wi-Fi'],
       distancia: '1,2 km',
       imagem_url: 'https://example.com/foto.jpg',
-      lat: -21.1,
-      lng: -48.5,
+      lat: -20.557,
+      lng: -48.567,
       categories: { nome: 'Restaurantes' },
     });
     expect(place.nome).toBe('Sabor Tropeiro');
@@ -67,13 +68,43 @@ describe('withDistance', () => {
           preco: 'R$',
           emoji: '🍺',
           aberto: true,
-          lat: -21.1,
-          lng: -48.5,
+          lat: -20.557,
+          lng: -48.567,
         },
       ],
-      { lat: -21.1, lng: -48.5 }
+      { lat: -20.557, lng: -48.567 }
     );
     expect(place.distancia).toBe('100 m');
+  });
+});
+
+describe('lugar sem coordenadas', () => {
+  it('não calcula distância e converte coordenadas nulas do banco', () => {
+    const unknown = PLACES.find((place) => place.id === '11')!;
+    const stale = { ...unknown, distancia: '1,3 km' };
+    expect(withDistance([unknown], { lat: -20.557, lng: -48.567 })[0].distancia).toBeUndefined();
+    expect(withDistance([stale], { lat: -20.557, lng: -48.567 })[0].distancia).toBeUndefined();
+
+    const row = mapPlaceRow({
+      id: '11',
+      nome: 'La Maison Café',
+      categoria_id: '5',
+      avaliacao: 4.6,
+      votos: 420,
+      endereco: 'Barretos, SP',
+      preco: 'R$',
+      emoji: '☕',
+      aberto: true,
+      descricao: null,
+      comodidades: null,
+      distancia: null,
+      imagem_url: null,
+      lat: null,
+      lng: null,
+    });
+    expect(row.lat).toBeUndefined();
+    expect(row.lng).toBeUndefined();
+    expect(row.distancia).toBeUndefined();
   });
 });
 

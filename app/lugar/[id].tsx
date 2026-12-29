@@ -128,6 +128,11 @@ export default function LugarDetalheScreen() {
             </>
           ) : null}
 
+          <Text className="text-lg font-bold text-text mb-2">Endereço</Text>
+          <Text className="text-[15px] text-textSecondary leading-[22px] mb-5">
+            {place.endereco}
+          </Text>
+
           <TouchableOpacity
             className="bg-primary rounded-xl py-4 items-center mb-3 min-h-[52px] justify-center"
             accessibilityRole="button"
@@ -143,6 +148,11 @@ export default function LugarDetalheScreen() {
           >
             <Text className="text-base font-bold text-white">Como chegar</Text>
           </TouchableOpacity>
+          {place.lat == null || place.lng == null ? (
+            <Text className="text-sm text-textSecondary mb-3">
+              Localização ainda não confirmada. A rota ficará disponível quando o endereço for verificado.
+            </Text>
+          ) : null}
           <TouchableOpacity
             className="flex-row items-center justify-center gap-2 border-2 border-primary rounded-xl py-3.5 min-h-[52px]"
             onPress={() => toggleFav(place.id)}

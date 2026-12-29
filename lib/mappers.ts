@@ -78,7 +78,9 @@ export function withDistance(
 ): Place[] {
   if (!coords) return places;
   return places.map((place) => {
-    if (place.lat == null || place.lng == null) return place;
+    if (place.lat == null || place.lng == null) {
+      return place.distancia == null ? place : { ...place, distancia: undefined };
+    }
     const km = haversineKm(coords.lat, coords.lng, place.lat, place.lng);
     return { ...place, distancia: formatDistanceKm(km) };
   });

@@ -3,10 +3,10 @@ import MapView, { Marker, type Region } from 'react-native-maps';
 import type { Place } from '@/data/places';
 
 const BARRETOS_REGION: Region = {
-  latitude: -21.1,
-  longitude: -48.5,
-  latitudeDelta: 0.05,
-  longitudeDelta: 0.05,
+  latitude: -20.557,
+  longitude: -48.567,
+  latitudeDelta: 0.07,
+  longitudeDelta: 0.08,
 };
 
 export type MapRegion = Region;
