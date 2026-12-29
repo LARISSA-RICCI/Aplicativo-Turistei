@@ -1,7 +1,10 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '@/constants/theme';
+import { PlaceImage } from './PlaceImage';
 import type { Place } from '@/data/places';
+import { placeImageSource } from '@/lib/mappers';
 
 interface PlaceCardHorizontalProps {
   place: Place;
@@ -29,17 +32,21 @@ export function PlaceCardHorizontal({
       accessibilityRole="button"
     >
       <View
-        className="h-[100px] items-center justify-center"
-        style={{ backgroundColor: bgColor }}
+        className="h-[100px] items-center justify-center overflow-hidden"
+        style={{ backgroundColor: placeImageSource(place) ? '#1A1A1A' : bgColor }}
       >
-        <Text className="text-[40px]">{place.emoji}</Text>
+        <PlaceImage
+          source={placeImageSource(place)}
+          emoji={place.emoji}
+          accessibilityLabel={`Foto de ${place.nome}`}
+        />
         {!place.aberto && (
-          <View className="absolute top-2 left-2 bg-black/55 rounded px-1.5 py-0.5">
+          <View className="absolute top-2 left-2 bg-black/70 rounded px-1.5 py-0.5">
             <Text className="text-white text-[10px] font-semibold">Fechado</Text>
           </View>
         )}
         <TouchableOpacity
-          className="absolute top-2 right-2 bg-black/20 rounded-full p-1.5"
+          className="absolute top-0 right-0 min-w-[44px] min-h-[44px] items-center justify-center"
           onPress={(e) => {
             e.stopPropagation();
             onFavoritePress();
@@ -49,7 +56,13 @@ export function PlaceCardHorizontal({
           }
           accessibilityRole="button"
         >
-          <Text className="text-sm">{isFavorite ? '❤️' : '🤍'}</Text>
+          <View className="bg-black/45 rounded-full p-1">
+            <MaterialIcons
+              name={isFavorite ? 'favorite' : 'favorite-border'}
+              size={18}
+              color={isFavorite ? '#E53935' : '#FFFFFF'}
+            />
+          </View>
         </TouchableOpacity>
       </View>
       <View className="p-2.5">
@@ -59,7 +72,7 @@ export function PlaceCardHorizontal({
         <Text className="text-xs text-textSecondary mb-0.5">
           ⭐ {place.avaliacao}
         </Text>
-        <Text className="text-[11px] text-textMuted">
+        <Text className="text-[11px] text-textSecondary">
           📍 {place.distancia ?? place.endereco}
         </Text>
       </View>

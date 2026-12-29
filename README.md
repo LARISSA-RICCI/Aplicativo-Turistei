@@ -145,6 +145,13 @@ npx expo start --clear
 
 ---
 
+
+## Configuração e publicação
+
+O passo a passo para criar o projeto no Supabase, rodar a migration, preencher o `.env.local`, configurar o login com Google (`turistei://auth/callback`), a chave do Maps e o build na Play Store está em [docs/SETUP.md](./docs/SETUP.md).
+
+O rascunho da política de privacidade (LGPD) está em [docs/politica-de-privacidade.md](./docs/politica-de-privacidade.md). Antes de publicar, coloque esse texto em uma página pública e preencha o e-mail de contato.
+
 ## Fluxo de navegação
 
 ```
@@ -188,13 +195,31 @@ Lugar (detalhe)
 | `web` | `npm run web` | Abre no navegador |
 | `lint` | `npm run lint` | Verifica erros de código |
 | `test` | `npm test` | Roda os testes Jest |
+| `typecheck` | `npm run typecheck` | Verifica o TypeScript sem gerar arquivos |
 
 ---
 
 ## Próximos passos
 
-- [ ] Conectar autenticação real (Supabase)
-- [ ] Backend para lugares e favoritos
-- [ ] Tela de detalhes com dados reais
-- [ ] Integração com mapa (expo-location + Mapbox)
+- [ ] Conectar autenticação real (Supabase + Google)
+- [ ] Backend para lugares e favoritos (com Row Level Security)
+- [ ] Tela de detalhes com dados reais e fotos dos estabelecimentos
+- [ ] Integração com mapa e localização (expo-location + chave do Google Maps)
+- [ ] Política de privacidade e termos (obrigatórios para a Play Store)
 - [ ] Testes E2E
+- [ ] Build AAB e publicação no Google Play
+
+## Imagens e créditos
+
+As fotos realistas dos cards e da busca estão em `assets/images/places/` e `assets/images/explore/`. Fontes, URLs e a licença Unsplash estão em [CREDITS.md](./CREDITS.md). O ícone, o splash e o feature graphic (`assets/store/feature-graphic.png`) são arte original do Turistei.
+
+## Publicar no Google Play (resumo)
+
+1. Criar uma conta de desenvolvedor na [Play Console](https://play.google.com/console) (taxa única de US$ 25) e concluir a verificação de identidade.
+2. Entrar na conta Expo (`eas login`) e inicializar o projeto (`eas init`) — isso grava o `projectId` no `app.json`.
+3. Gerar o AAB de produção: `eas build -p android --profile production` (o perfil já está no `eas.json`).
+4. Enviar o AAB, preencher ficha da loja (nome, descrição, ícone 512, feature graphic 1024×500, capturas de tela), classificação de conteúdo, política de privacidade e o formulário de segurança de dados.
+5. Se a conta pessoal foi criada depois de 13/11/2023, é obrigatório um **teste fechado com pelo menos 12 testadores inscritos continuamente por 14 dias** antes de pedir acesso à produção.
+6. A partir de 31/08/2026, apps novos e atualizações precisam mirar o Android 16 (API 36). O Expo SDK 54 já acompanha os requisitos atuais da plataforma; confira no momento do build.
+
+O pacote Android configurado é `com.larissaricci.turistei`. A versão de marketing é `1.0.0` e o `versionCode` é `1`.

@@ -5,11 +5,14 @@ import {
   ScrollView,
   TouchableOpacity,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Input, Button } from '@/components/ui';
+import { useAuth } from '@/hooks/useAuth';
+import { authErrorMessage } from '@/lib/authErrors';
 
 function formatDate(date: Date) {
   return date.toLocaleDateString('pt-BR', {
@@ -27,6 +30,8 @@ export default function CadastroScreen() {
   const [senha, setSenha] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const { signUpWithEmail, isConfigured } = useAuth();
 
   const validate = () => {
     const err: Record<string, string> = {};
@@ -39,12 +44,39 @@ export default function CadastroScreen() {
     return Object.keys(err).length === 0;
   };
 
-  const handleCadastrar = () => {
+  const handleCadastrar = async () => {
     if (!validate()) return;
+    if (!isConfigured) {
+      router.replace('/(tabs)');
+      return;
+    }
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-    }, 500);
+    setMessage(null);
+    const { error, needsEmailConfirmation } = await signUpWithEmail(
+      email,
+      senha,
+      {
+        full_name: nome.trim(),
+        data_nascimento: dataNascimento.toISOString().slice(0, 10),
+      }
+    );
+    setLoading(false);
+    if (error) {
+      setErrors((prev) => ({ ...prev, form: authErrorMessage(error) }));
+      return;
+    }
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.form;
+      return next;
+    });
+    if (needsEmailConfirmation) {
+      setMessage(
+        'Enviamos um e-mail de confirmação. Abra o link para ativar sua conta e depois faça login.'
+      );
+      return;
+    }
+    router.replace('/(tabs)');
   };
 
   const onDateChange = (_: unknown, date?: Date) => {
@@ -54,6 +86,10 @@ export default function CadastroScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
@@ -64,7 +100,7 @@ export default function CadastroScreen() {
           <View className="absolute w-[60px] h-[60px] rounded-[30px] bg-white/[0.08] top-10 right-2.5" />
           <Text className="text-[28px] font-bold text-white">Turistei</Text>
           <Text className="text-sm text-white/90 mt-2">
-            vamos criar sua conta!
+            Vamos criar sua conta!
           </Text>
         </View>
 
@@ -124,6 +160,17 @@ export default function CadastroScreen() {
             secureTextEntry
           />
 
+          {errors.form ? (
+            <Text className="text-[13px] text-error mb-3 text-center">
+              {errors.form}
+            </Text>
+          ) : null}
+          {message ? (
+            <Text className="text-[13px] text-primary mb-3 text-center leading-[20px]">
+              {message}
+            </Text>
+          ) : null}
+
           <Button
             title="CADASTRAR"
             loading={loading}
@@ -137,9 +184,11 @@ export default function CadastroScreen() {
               Termos de Uso
             </Text>{' '}
             e{' '}
-            <Text className="text-primary font-semibold underline">
-              Políticas de Privacidade
-            </Text>
+            <Link href="/privacidade" asChild>
+              <Text className="text-primary font-semibold underline">
+                Políticas de Privacidade
+              </Text>
+            </Link>
             .
           </Text>
 
@@ -155,6 +204,7 @@ export default function CadastroScreen() {
           </View>
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

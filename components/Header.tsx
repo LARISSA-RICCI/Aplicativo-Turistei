@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 import { SearchBar } from './SearchBar';
 
 interface HeaderProps {
@@ -9,6 +10,7 @@ interface HeaderProps {
   onSearchPress?: () => void;
   searchValue?: string;
   onSearchChange?: (text: string) => void;
+  onProfilePress?: () => void;
 }
 
 export function Header({
@@ -18,13 +20,14 @@ export function Header({
   onSearchPress,
   searchValue,
   onSearchChange,
+  onProfilePress,
 }: HeaderProps) {
   return (
     <View className="bg-primary pt-4 pb-6 px-4">
       <View className="flex-row justify-between items-start mb-4">
-        <View>
+        <View className="flex-1 pr-3">
           <Text
-            className="text-[13px] text-white/80"
+            className="text-[13px] text-white"
             accessibilityLabel={`Localização: ${location}`}
           >
             {location}
@@ -34,11 +37,12 @@ export function Header({
           </Text>
         </View>
         <TouchableOpacity
-          className="bg-white/20 rounded-full p-2.5"
-          accessibilityLabel="Notificações"
+          className="bg-white/20 rounded-full min-w-[44px] min-h-[44px] items-center justify-center"
+          onPress={onProfilePress}
+          accessibilityLabel="Abrir perfil"
           accessibilityRole="button"
         >
-          <Text className="text-xl">🔔</Text>
+          <MaterialIcons name="person" size={24} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
       <SearchBar

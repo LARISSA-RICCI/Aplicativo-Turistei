@@ -8,16 +8,18 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui';
-import { CATEGORIES } from '@/data/categories';
-import { colors } from '@/constants/theme';
+import { useCatalog } from '@/providers/CatalogProvider';
+import { useFilters } from '@/hooks/useFilters';
 
 const PRECO_OPCOES = ['R$', 'R$$', 'R$$$'];
 
 export default function FiltrosScreen() {
   const router = useRouter();
-  const [categorias, setCategorias] = useState<Set<string>>(new Set());
-  const [preco, setPreco] = useState<string | null>(null);
-  const [avaliacaoMin, setAvaliacaoMin] = useState(4);
+  const { categories } = useCatalog();
+  const { filters, setFilters } = useFilters();
+  const [categorias, setCategorias] = useState<Set<string>>(() => new Set(filters.categorias));
+  const [preco, setPreco] = useState<string | null>(filters.preco);
+  const [avaliacaoMin, setAvaliacaoMin] = useState<number | null>(filters.avaliacaoMin);
 
   const toggleCategoria = (nome: string) => {
     setCategorias((prev) => {
@@ -31,7 +33,7 @@ export default function FiltrosScreen() {
   const limpar = () => {
     setCategorias(new Set());
     setPreco(null);
-    setAvaliacaoMin(4);
+    setAvaliacaoMin(null);
   };
 
   const handleBack = () => {
@@ -43,6 +45,7 @@ export default function FiltrosScreen() {
   };
 
   const aplicar = () => {
+    setFilters({ categorias: [...categorias], preco, avaliacaoMin });
     handleBack();
   };
 
@@ -51,7 +54,7 @@ export default function FiltrosScreen() {
       <View className="flex-row items-center justify-between p-4 border-b border-border">
         <TouchableOpacity
           onPress={handleBack}
-          className="p-2"
+          className="min-w-[44px] min-h-[44px] items-center justify-center"
           accessibilityLabel="Voltar"
           accessibilityRole="button"
         >
@@ -60,7 +63,7 @@ export default function FiltrosScreen() {
         <Text className="text-lg font-bold text-text">Filtros</Text>
         <TouchableOpacity
           onPress={limpar}
-          className="p-2"
+          className="min-w-[44px] min-h-[44px] items-center justify-center"
           accessibilityLabel="Limpar filtros"
           accessibilityRole="button"
         >
@@ -73,7 +76,7 @@ export default function FiltrosScreen() {
           Categorias
         </Text>
         <View className="flex-row flex-wrap gap-3 mb-6">
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <TouchableOpacity
               key={cat.id}
               className={`flex-row items-center bg-surface rounded-xl p-3.5 gap-2 border-2 ${
@@ -126,15 +129,15 @@ export default function FiltrosScreen() {
         <View className="flex-row gap-3">
           <TouchableOpacity
             className={`px-5 py-3 rounded-xl border-2 ${
-              avaliacaoMin >= 4
+              avaliacaoMin != null && avaliacaoMin >= 4
                 ? 'border-primary bg-primaryLight'
                 : 'bg-surface border-transparent'
             }`}
-            onPress={() => setAvaliacaoMin(4)}
+            onPress={() => setAvaliacaoMin(avaliacaoMin == null ? 4 : null)}
           >
             <Text
               className={`text-sm font-semibold ${
-                avaliacaoMin >= 4 ? 'text-primary' : 'text-text'
+                avaliacaoMin != null && avaliacaoMin >= 4 ? 'text-primary' : 'text-text'
               }`}
             >
               4.0+

@@ -4,37 +4,17 @@ import {
   Text,
   View,
   TouchableOpacity,
+  TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { CategoryChip, PlaceCardGrid } from '@/components';
-import { CATEGORIES } from '@/data/categories';
-import { PLACES } from '@/data/places';
 import { useFavorites } from '@/hooks/useFavorites';
+import { useCatalog } from '@/providers/CatalogProvider';
+import { useFilters } from '@/hooks/useFilters';
+import { filterPlaces } from '@/lib/placeFilters';
 import { colors } from '@/constants/theme';
-
-function filterPlaces(
-  places: typeof PLACES,
-  query: string,
-  categoryId: string | null
-) {
-  let filtered = places;
-  if (categoryId) {
-    const catNome = CATEGORIES.find((c) => c.id === categoryId)?.nome;
-    filtered = filtered.filter((p) => p.categoria === catNome);
-  }
-  if (query?.trim()) {
-    const q = query.toLowerCase().trim();
-    filtered = filtered.filter(
-      (p) =>
-        p.nome.toLowerCase().includes(q) ||
-        p.categoria.toLowerCase().includes(q) ||
-        p.endereco.toLowerCase().includes(q)
-    );
-  }
-  return filtered;
-}
 
 export default function ResultadosScreen() {
   const router = useRouter();
@@ -42,6 +22,8 @@ export default function ResultadosScreen() {
   const [searchQuery, setSearchQuery] = useState(q ?? '');
   const [catSelecionada, setCatSelecionada] = useState<string | null>(null);
   const { toggleFav, isFavorite } = useFavorites();
+  const { places, categories } = useCatalog();
+  const { filters, clearFilters } = useFilters();
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -51,16 +33,21 @@ export default function ResultadosScreen() {
     }
   };
 
-  const lugares = useMemo(
-    () => filterPlaces(PLACES, searchQuery, catSelecionada),
-    [searchQuery, catSelecionada]
-  );
+  const lugares = useMemo(() => {
+    const filtrados = filterPlaces(places, searchQuery, filters);
+    if (!catSelecionada) return filtrados;
+    const categoria = categories.find((c) => c.id === catSelecionada)?.nome;
+    return filtrados.filter((p) => p.categoria === categoria);
+  }, [places, categories, searchQuery, catSelecionada, filters]);
+
+  const filtrosAtivos =
+    filters.categorias.length > 0 || filters.preco != null || filters.avaliacaoMin != null;
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <View className="flex-row items-center p-4 gap-3">
         <TouchableOpacity
-          className="p-2 -ml-1"
+          className="min-w-[44px] min-h-[44px] items-center justify-center -ml-1"
           onPress={handleBack}
           accessibilityLabel="Voltar"
           accessibilityRole="button"
@@ -69,12 +56,18 @@ export default function ResultadosScreen() {
         </TouchableOpacity>
         <View className="flex-1 flex-row items-center bg-primaryLight rounded-xl px-4 h-[46px] gap-2.5">
           <MaterialIcons name="search" size={20} color={colors.textMuted} />
-          <Text className="flex-1 text-base text-text">
-            {searchQuery || 'Barretos'}
-          </Text>
+          <TextInput
+            className="flex-1 text-base text-text py-0"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Barretos"
+            placeholderTextColor={colors.textMuted}
+            returnKeyType="search"
+            accessibilityLabel="Buscar lugares"
+          />
         </View>
         <TouchableOpacity
-          className="p-2"
+          className="min-w-[44px] min-h-[44px] items-center justify-center"
           onPress={() => router.push('/filtros')}
           accessibilityLabel="Abrir filtros"
           accessibilityRole="button"
@@ -83,7 +76,7 @@ export default function ResultadosScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         <View className="p-4 pt-0">
           <View className="mb-4">
             <Text className="text-base font-bold text-text">
@@ -92,6 +85,15 @@ export default function ResultadosScreen() {
             <Text className="text-sm text-textSecondary mt-1">
               Perto de você.
             </Text>
+            {filtrosAtivos ? (
+              <TouchableOpacity
+                className="min-h-[44px] justify-center self-start"
+                onPress={clearFilters}
+                accessibilityRole="button"
+              >
+                <Text className="text-sm text-primary">Limpar filtros aplicados</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
 
           <ScrollView
@@ -99,7 +101,7 @@ export default function ResultadosScreen() {
             showsHorizontalScrollIndicator={false}
             className="mb-5"
           >
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <CategoryChip
                 key={cat.id}
                 category={cat}
@@ -114,7 +116,7 @@ export default function ResultadosScreen() {
           <View className="flex-row flex-wrap justify-between">
             {lugares.map((lugar) => {
               const catColor =
-                CATEGORIES.find((c) => c.nome === lugar.categoria)?.cor ??
+                categories.find((c) => c.nome === lugar.categoria)?.cor ??
                 colors.primary;
               return (
                 <PlaceCardGrid

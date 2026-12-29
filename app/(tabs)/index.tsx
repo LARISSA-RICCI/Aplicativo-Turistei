@@ -3,13 +3,13 @@ import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Header, CategoryChip, PlaceCardHorizontal } from '@/components';
-import { CATEGORIES } from '@/data/categories';
-import { PLACES } from '@/data/places';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useAuth } from '@/hooks/useAuth';
-import { colors } from '@/constants/theme';
+import { useCatalog } from '@/providers/CatalogProvider';
+import type { Place } from '@/data/places';
+import { colors, tabBarContentInset } from '@/constants/theme';
 
-function filterPlacesBySearch(places: typeof PLACES, query: string) {
+function filterPlacesBySearch(places: Place[], query: string) {
   if (!query.trim()) return places;
   const q = query.toLowerCase().trim();
   return places.filter(
@@ -26,27 +26,29 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const { toggleFav, isFavorite } = useFavorites();
   const { user } = useAuth();
+  const { places, categories } = useCatalog();
   const greeting = user?.user_metadata?.full_name
     ? `Olá, ${user.user_metadata.full_name.split(' ')[0]}! 👋`
     : 'Olá, Viajante! 👋';
 
   const lugares = useMemo(() => {
-    let filtered = PLACES;
+    let filtered = places;
     if (catSelecionada) {
-      const catNome = CATEGORIES.find((c) => c.id === catSelecionada)?.nome;
+      const catNome = categories.find((c) => c.id === catSelecionada)?.nome;
       filtered = filtered.filter((p) => p.categoria === catNome);
     }
     return filterPlacesBySearch(filtered, searchQuery);
-  }, [catSelecionada, searchQuery]);
+  }, [catSelecionada, searchQuery, places, categories]);
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarContentInset }}>
         <Header
           greeting={greeting}
           searchPlaceholder="Para onde você quer ir?"
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
+          onProfilePress={() => router.push('/(tabs)/perfil')}
         />
         <View className="p-4">
           <Text className="text-[17px] font-bold text-text mb-3 mt-1">
@@ -57,7 +59,7 @@ export default function HomeScreen() {
             showsHorizontalScrollIndicator={false}
             className="mb-5"
           >
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <CategoryChip
                 key={cat.id}
                 category={cat}
@@ -85,7 +87,7 @@ export default function HomeScreen() {
           >
             {lugares.map((lugar) => {
               const catColor =
-                CATEGORIES.find((c) => c.nome === lugar.categoria)?.cor ??
+                categories.find((c) => c.nome === lugar.categoria)?.cor ??
                 colors.primary;
               return (
                 <PlaceCardHorizontal

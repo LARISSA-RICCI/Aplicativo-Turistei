@@ -1,8 +1,8 @@
 import React from 'react';
 import { Text, Pressable } from 'react-native';
-import { Link as ExpoLink, LinkProps } from 'expo-router';
+import { Link as ExpoLink, type LinkProps } from 'expo-router';
 
-interface StyledLinkProps extends Omit<LinkProps<string>, 'asChild'> {
+interface StyledLinkProps extends Omit<LinkProps, 'asChild'> {
   children: React.ReactNode;
   style?: object;
 }

@@ -16,8 +16,8 @@ const mockPlace: Place = {
 };
 
 describe('PlaceCard', () => {
-  it('renders place name and rating', () => {
-    const { getByText } = render(
+  it('renders place name and rating', async () => {
+    const { getByText } = await render(
       <PlaceCard
         place={mockPlace}
         isFavorite={false}
@@ -29,8 +29,8 @@ describe('PlaceCard', () => {
     expect(getByText(/4\.8/)).toBeTruthy();
   });
 
-  it('shows favorito when isFavorite is true', () => {
-    const { getByLabelText } = render(
+  it('shows favorito when isFavorite is true', async () => {
+    const { getByLabelText } = await render(
       <PlaceCard
         place={mockPlace}
         isFavorite={true}
@@ -41,9 +41,9 @@ describe('PlaceCard', () => {
     expect(getByLabelText('Remover dos favoritos')).toBeTruthy();
   });
 
-  it('calls onFavoritePress when favorite button is pressed', () => {
+  it('calls onFavoritePress when favorite button is pressed', async () => {
     const onFavoritePress = jest.fn();
-    const { getByLabelText } = render(
+    const { getByLabelText } = await render(
       <PlaceCard
         place={mockPlace}
         isFavorite={false}

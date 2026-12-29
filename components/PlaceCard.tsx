@@ -1,8 +1,10 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '@/constants/theme';
+import { PlaceImage } from './PlaceImage';
 import type { Place } from '@/data/places';
-import type { Category } from '@/data/categories';
+import { placeImageSource } from '@/lib/mappers';
 
 interface PlaceCardProps {
   place: Place;
@@ -30,19 +32,23 @@ export function PlaceCard({
       accessibilityRole="button"
     >
       <View
-        className="h-[140px] items-center justify-center"
-        style={{ backgroundColor: bgColor }}
+        className="h-[140px] items-center justify-center overflow-hidden"
+        style={{ backgroundColor: placeImageSource(place) ? '#1A1A1A' : bgColor }}
       >
-        <Text className="text-[52px]">{place.emoji}</Text>
+        <PlaceImage
+          source={placeImageSource(place)}
+          emoji={place.emoji}
+          accessibilityLabel={`Foto de ${place.nome}`}
+        />
         {!place.aberto && (
-          <View className="absolute top-3 left-3 bg-black/55 rounded-md px-2.5 py-1">
+          <View className="absolute top-3 left-3 bg-black/70 rounded-md px-2.5 py-1">
             <Text className="text-white text-[11px] font-semibold">
               Fechado agora
             </Text>
           </View>
         )}
         <TouchableOpacity
-          className="absolute top-2.5 right-3 bg-black/20 rounded-full p-2"
+          className="absolute top-0.5 right-0.5 min-w-[44px] min-h-[44px] items-center justify-center"
           onPress={(e) => {
             e.stopPropagation();
             onFavoritePress();
@@ -52,7 +58,13 @@ export function PlaceCard({
           }
           accessibilityRole="button"
         >
-          <Text className="text-lg">{isFavorite ? '❤️' : '🤍'}</Text>
+          <View className="bg-black/45 rounded-full p-1.5">
+            <MaterialIcons
+              name={isFavorite ? 'favorite' : 'favorite-border'}
+              size={20}
+              color={isFavorite ? '#E53935' : '#FFFFFF'}
+            />
+          </View>
         </TouchableOpacity>
       </View>
       <View className="p-3">
@@ -74,7 +86,7 @@ export function PlaceCard({
             className="px-2 py-0.5 rounded-full"
             style={{ backgroundColor: `${categoryColor}22` }}
           >
-            <Text className="text-[11px] font-semibold" style={{ color: categoryColor }}>
+            <Text className="text-[11px] font-semibold text-text">
               {place.categoria}
             </Text>
           </View>

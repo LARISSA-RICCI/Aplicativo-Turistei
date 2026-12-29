@@ -7,7 +7,9 @@ import {
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '@/constants/theme';
+import { PlaceImage } from './PlaceImage';
 import type { Place } from '@/data/places';
+import { placeImageSource } from '@/lib/mappers';
 
 const CARD_GAP = 12;
 const SCREEN_PADDING = 32;
@@ -41,17 +43,21 @@ export function PlaceCardGrid({
       accessibilityRole="button"
     >
       <View
-        className="h-[100px] items-center justify-center rounded-t-[18px]"
-        style={{ backgroundColor: bgColor }}
+        className="h-[100px] items-center justify-center rounded-t-[18px] overflow-hidden"
+        style={{ backgroundColor: placeImageSource(place) ? '#1A1A1A' : bgColor }}
       >
-        <Text className="text-[40px]">{place.emoji}</Text>
+        <PlaceImage
+          source={placeImageSource(place)}
+          emoji={place.emoji}
+          accessibilityLabel={`Foto de ${place.nome}`}
+        />
         {!place.aberto && (
-          <View className="absolute top-2 left-2 bg-black/55 rounded-md px-2 py-0.5">
+          <View className="absolute top-2 left-2 bg-black/70 rounded-md px-2 py-0.5">
             <Text className="text-white text-[10px] font-semibold">Fechado</Text>
           </View>
         )}
         <TouchableOpacity
-          className="absolute top-2 right-2 bg-black/20 rounded-full p-1.5"
+          className="absolute top-0 right-0 min-w-[44px] min-h-[44px] items-center justify-center"
           onPress={(e) => {
             e.stopPropagation();
             onFavoritePress();
@@ -61,7 +67,13 @@ export function PlaceCardGrid({
           }
           accessibilityRole="button"
         >
-          <Text className="text-sm">{isFavorite ? '❤️' : '🤍'}</Text>
+          <View className="bg-black/45 rounded-full p-1">
+            <MaterialIcons
+              name={isFavorite ? 'favorite' : 'favorite-border'}
+              size={18}
+              color={isFavorite ? '#E53935' : '#FFFFFF'}
+            />
+          </View>
         </TouchableOpacity>
       </View>
       <View className="p-2.5">
@@ -74,14 +86,14 @@ export function PlaceCardGrid({
         <View className="flex-row items-center justify-between gap-1">
           <View className="flex-row items-center gap-0.5">
             <MaterialIcons name="star" size={14} color="#F59E0B" />
-            <Text className="text-[11px] font-semibold text-amber-500">
+            <Text className="text-[11px] font-semibold text-text">
               {place.avaliacao}
             </Text>
           </View>
           {place.distancia ? (
             <View className="flex-row items-center gap-0.5">
-              <MaterialIcons name="place" size={12} color="#6B7280" />
-              <Text className="text-[11px] text-gray-500">{place.distancia}</Text>
+              <MaterialIcons name="place" size={12} color={colors.textSecondary} />
+              <Text className="text-[11px] text-textSecondary">{place.distancia}</Text>
             </View>
           ) : null}
         </View>
